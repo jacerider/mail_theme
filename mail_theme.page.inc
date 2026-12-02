@@ -11,6 +11,7 @@ use Drupal\Component\Render\MarkupInterface;
 use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
+use Drupal\neo_color\SchemeInterface;
 
 /**
  * Prepares variables for membership email wrapper templates.
@@ -66,7 +67,11 @@ function template_preprocess_mail_theme_wrapper(array &$variables) {
   $moduleHandler = \Drupal::service('module_handler');
   // Neo support.
   if ($moduleHandler->moduleExists('neo_color')) {
-    if ($scheme = neo_color_get_pallet('base')) {
+    // The surface palette is `neutral` from neo_color 2.0 and `base` before
+    // it. Ask neo_color which: on a 1.x site `neutral` is a different,
+    // retired palette, so trying `neutral` first would pick the wrong one.
+    $surface = in_array('neutral', SchemeInterface::PALLETS, TRUE) ? 'neutral' : 'base';
+    if ($scheme = neo_color_get_pallet($surface)) {
       $variables['body_bg'] = $scheme->getShade(200)->getHex();
       $variables['header_color'] = $scheme->getShade(0)->getContentHex();
       $variables['header_bg'] = $scheme->getShade(0)->getHex();
